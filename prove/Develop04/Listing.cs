@@ -56,6 +56,7 @@ namespace MindfulnessApp {
                             _responses.Add(response.Trim());
                         }
                         response = "";
+                        Console.WriteLine();
                     }
                     else if (key.Key == ConsoleKey.Backspace)
                     {

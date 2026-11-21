@@ -1,0 +1,37 @@
+{
+  "Score": 1850,
+  "Goals": [
+    {
+      "goalType": "simple",
+      "Completed": true,
+      "Name": "Give a Talk",
+      "Description": "Speak in sacrament meeting when asked",
+      "Points": 100
+    },
+    {
+      "goalType": "eternal",
+      "TimesCompleted": 10,
+      "Name": "Atttend the temple",
+      "Description": "participate in any ordinance at the temple",
+      "Points": 150
+    },
+    {
+      "goalType": "checklist",
+      "TargetCount": 3,
+      "BonusPoints": 100,
+      "TimesCompleted": 3,
+      "Name": "Daily Little Things",
+      "Description": "Read the scriptures, pray, and repent",
+      "Points": 50
+    },
+    {
+      "goalType": "checklist",
+      "TargetCount": 10,
+      "BonusPoints": 100,
+      "TimesCompleted": 0,
+      "Name": "Ministering",
+      "Description": "Do things for ministring",
+      "Points": 50
+    }
+  ]
+}

@@ -29,7 +29,7 @@ namespace MindfulnessApp {
             while ((DateTime.Now - startTime).TotalSeconds < duration)
             {
                 int elapsed = (int)(DateTime.Now - startTime).TotalSeconds;
-                int messageSeconds = Math.Min(2, duration - elapsed);
+                int messageSeconds = Math.Min(6, duration - elapsed);
                 DisplayMessage(_bodyParts[partIndex], messageSeconds);
                 partIndex++;
                 if (partIndex >= _bodyParts.Count)
