@@ -1,13 +1,10 @@
-using System.Text.Json.Serialization;
-
 public class EternalGoal : Goal
 {
     private int _timesCompleted;
 
     public EternalGoal(string name, string description, int points)
-        : this(name, description, points, 0) { }
+        : base(name, description, points) { }
 
-    [JsonConstructor]
     public EternalGoal(string name, string description, int points, int timesCompleted)
         : base(name, description, points)
     {
@@ -15,7 +12,6 @@ public class EternalGoal : Goal
     }
 
     public int TimesCompleted => _timesCompleted;
-    [JsonIgnore]
     public override bool IsComplete => false;
 
     public override int RecordEvent()

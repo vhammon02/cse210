@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 public class ChecklistGoal : Goal
 {
     private readonly int _targetCount;
@@ -7,11 +5,14 @@ public class ChecklistGoal : Goal
     private int _timesCompleted;
 
     public ChecklistGoal(string name, string description, int points, int targetCount, int bonusPoints)
-        : this(name, description, points, targetCount, bonusPoints, 0) { }
+        : base(name, description, points)
+    {
+        _targetCount = targetCount;
+        _bonusPoints = bonusPoints;
+    }
 
-    [JsonConstructor]
-    public ChecklistGoal(string name, string description, int points, int targetCount, int bonusPoints,
-        int timesCompleted)
+    public ChecklistGoal(string name, string description, int points, int targetCount,
+        int bonusPoints, int timesCompleted)
         : base(name, description, points)
     {
         _targetCount = targetCount;
@@ -22,7 +23,6 @@ public class ChecklistGoal : Goal
     public int TargetCount => _targetCount;
     public int BonusPoints => _bonusPoints;
     public int TimesCompleted => _timesCompleted;
-    [JsonIgnore]
     public override bool IsComplete => _timesCompleted >= _targetCount;
 
     public override int RecordEvent()

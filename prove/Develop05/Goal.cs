@@ -1,9 +1,3 @@
-using System.Text.Json.Serialization;
-
-[JsonPolymorphic(TypeDiscriminatorPropertyName = "goalType")]
-[JsonDerivedType(typeof(SimpleGoal), "simple")]
-[JsonDerivedType(typeof(EternalGoal), "eternal")]
-[JsonDerivedType(typeof(ChecklistGoal), "checklist")]
 public abstract class Goal
 {
     private readonly string _name;
@@ -21,7 +15,6 @@ public abstract class Goal
     public string Description => _description;
     public int Points => _points;
 
-    [JsonIgnore]
     public abstract bool IsComplete { get; }
     public abstract int RecordEvent();
     public abstract string GetStatus();

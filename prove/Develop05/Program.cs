@@ -1,9 +1,7 @@
-using System.Text.Json;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
-// Extra creativity: total points determine the user's level and practical title.
-const string saveFile = "eternal-quest.json";
-var jsonOptions = new JsonSerializerOptions { WriteIndented = true };
+// Extra creativity: total points determine the user's level and title.
+const string saveFile = "eternal-quest.txt";
 List<Goal> goals = [];
 int score = 0;
 bool hasUnsavedChanges = false;
@@ -38,7 +36,7 @@ void ShowStatus()
     int level = score / 500 + 1;
     string title = level switch
     {
-        1 => "Begginer",
+        1 => "Beginner",
         2 => "Intermediate",
         3 => "Advanced",
         _ => "Expert"
@@ -50,6 +48,7 @@ void ListGoals()
 {
     Console.WriteLine();
     if (goals.Count == 0) { Console.WriteLine("No goals yet."); return; }
+
     for (int i = 0; i < goals.Count; i++)
     {
         Goal goal = goals[i];
@@ -59,25 +58,34 @@ void ListGoals()
 
 void CreateGoal()
 {
-    Console.Write("Goal type (1 simple, 2 eternal, 3 checklist): ");
+    Console.WriteLine("Choose a goal type: 1. Simple  2. Eternal  3. Checklist");
+    Console.Write("Please enter your choice: ");
     string type = Console.ReadLine() ?? "";
     if (type is not "1" and not "2" and not "3")
     {
-        Console.WriteLine("Unknown goal type; nothing was added.");
+        Console.WriteLine("That goal type is not available.");
         return;
     }
 
-    string name = ReadText("Name: ");
-    string description = ReadText("Description: ");
-    int points = ReadNumber("Points per completion: ");
+    string name = ReadText("Enter the goal name: ");
+    string description = ReadText("Enter a short description: ");
+    int points = ReadNumber("Enter points earned each time: ");
 
-    Goal goal = type switch
+    Goal goal;
+    if (type == "1")
     {
-        "1" => new SimpleGoal(name, description, points),
-        "2" => new EternalGoal(name, description, points),
-        _ => new ChecklistGoal(name, description, points,
-            ReadPositiveNumber("How many times to complete it? "), ReadNumber("Completion bonus: "))
-    };
+        goal = new SimpleGoal(name, description, points);
+    }
+    else if (type == "2")
+    {
+        goal = new EternalGoal(name, description, points);
+    }
+    else
+    {
+        int targetCount = ReadPositiveNumber("Enter how many times to complete it: ");
+        int bonusPoints = ReadNumber("Enter the completion bonus: ");
+        goal = new ChecklistGoal(name, description, points, targetCount, bonusPoints);
+    }
 
     goals.Add(goal);
     hasUnsavedChanges = true;
@@ -88,28 +96,74 @@ void RecordGoal()
 {
     ListGoals();
     if (goals.Count == 0) return;
-    int number = ReadPositiveNumber("Which goal number did you complete? ");
-    if (number > goals.Count) { Console.WriteLine("That goal number is not on the list."); return; }
+
+    int number = ReadPositiveNumber("Enter the number of the goal you completed: ");
+    if (number > goals.Count)
+    {
+        Console.WriteLine("That goal number is not on the list.");
+        return;
+    }
 
     Goal goal = goals[number - 1];
     bool wasComplete = goal.IsComplete;
     int earned = goal.RecordEvent();
     score += earned;
     if (!wasComplete || earned > 0) hasUnsavedChanges = true;
-    Console.WriteLine(earned == 0 ? "That goal is already complete." : $"You earned {earned} points.");
+
+    if (wasComplete)
+        Console.WriteLine("That goal is already complete.");
+    else
+        Console.WriteLine($"You earned {earned} points.");
 }
 
 void SaveProgress()
 {
-    string json = JsonSerializer.Serialize(new { Score = score, Goals = goals }, jsonOptions);
-    File.WriteAllText(saveFile, json);
+    List<string> lines = [];
+    lines.Add(score.ToString());
+    lines.Add(goals.Count.ToString());
+
+    foreach (Goal goal in goals)
+    {
+        if (goal is SimpleGoal simpleGoal)
+        {
+            lines.Add("Simple");
+            lines.Add(simpleGoal.Name);
+            lines.Add(simpleGoal.Description);
+            lines.Add(simpleGoal.Points.ToString());
+            lines.Add(simpleGoal.Completed.ToString());
+        }
+        else if (goal is EternalGoal eternalGoal)
+        {
+            lines.Add("Eternal");
+            lines.Add(eternalGoal.Name);
+            lines.Add(eternalGoal.Description);
+            lines.Add(eternalGoal.Points.ToString());
+            lines.Add(eternalGoal.TimesCompleted.ToString());
+        }
+        else if (goal is ChecklistGoal checklistGoal)
+        {
+            lines.Add("Checklist");
+            lines.Add(checklistGoal.Name);
+            lines.Add(checklistGoal.Description);
+            lines.Add(checklistGoal.Points.ToString());
+            lines.Add(checklistGoal.TargetCount.ToString());
+            lines.Add(checklistGoal.BonusPoints.ToString());
+            lines.Add(checklistGoal.TimesCompleted.ToString());
+        }
+    }
+
+    File.WriteAllLines(saveFile, lines);
     hasUnsavedChanges = false;
-    Console.WriteLine("Progress saved.");
+    Console.WriteLine("Progress saved to a text file.");
 }
 
 void LoadProgress()
 {
-    if (!File.Exists(saveFile)) { Console.WriteLine("No save file found."); return; }
+    if (!File.Exists(saveFile))
+    {
+        Console.WriteLine("No text save file found.");
+        return;
+    }
 
     if (hasUnsavedChanges)
     {
@@ -123,33 +177,81 @@ void LoadProgress()
 
     try
     {
-        using JsonDocument document = JsonDocument.Parse(File.ReadAllText(saveFile));
-        JsonElement root = document.RootElement;
-        int loadedScore = root.GetProperty("Score").GetInt32();
-        List<Goal>? loadedGoals = JsonSerializer.Deserialize<List<Goal>>(
-            root.GetProperty("Goals").GetRawText(), jsonOptions);
-        if (loadedGoals is null)
+        string[] lines = File.ReadAllLines(saveFile);
+        int lineNumber = 0;
+        int loadedScore = ReadNonNegativeNumber();
+        int goalCount = ReadNonNegativeNumber();
+        List<Goal> loadedGoals = [];
+
+        for (int i = 0; i < goalCount; i++)
         {
-            Console.WriteLine("The save file does not contain a valid goal list.");
-            return;
+            string type = ReadNextLine();
+            string name = ReadNextLine();
+            string description = ReadNextLine();
+            int points = ReadNonNegativeNumber();
+
+            if (type == "Simple")
+            {
+                bool completed = bool.Parse(ReadNextLine());
+                loadedGoals.Add(new SimpleGoal(name, description, points, completed));
+            }
+            else if (type == "Eternal")
+            {
+                int timesCompleted = ReadNonNegativeNumber();
+                loadedGoals.Add(new EternalGoal(name, description, points, timesCompleted));
+            }
+            else if (type == "Checklist")
+            {
+                int targetCount = ReadPositiveNumberFromFile();
+                int bonusPoints = ReadNonNegativeNumber();
+                int timesCompleted = ReadNonNegativeNumber();
+                loadedGoals.Add(new ChecklistGoal(name, description, points,
+                    targetCount, bonusPoints, timesCompleted));
+            }
+            else
+            {
+                throw new FormatException();
+            }
         }
+
+        if (lineNumber != lines.Length) throw new FormatException();
 
         score = loadedScore;
         goals = loadedGoals;
         hasUnsavedChanges = false;
-        Console.WriteLine("Progress loaded.");
+        Console.WriteLine("Progress loaded from the text file.");
+
+        string ReadNextLine()
+        {
+            if (lineNumber >= lines.Length) throw new FormatException();
+            return lines[lineNumber++];
+        }
+
+        int ReadNonNegativeNumber()
+        {
+            int number = int.Parse(ReadNextLine());
+            if (number < 0) throw new FormatException();
+            return number;
+        }
+
+        int ReadPositiveNumberFromFile()
+        {
+            int number = ReadNonNegativeNumber();
+            if (number == 0) throw new FormatException();
+            return number;
+        }
     }
-    catch (JsonException)
+    catch (FormatException)
     {
-        Console.WriteLine("The save file is damaged or contains invalid data. Your current progress was kept.");
+        Console.WriteLine("The text save file is incomplete or has invalid information. Your current progress was kept.");
     }
-    catch (KeyNotFoundException)
+    catch (OverflowException)
     {
-        Console.WriteLine("The save file is missing a required field. Your current progress was kept.");
+        Console.WriteLine("A number in the save file is too large. Your current progress was kept.");
     }
-    catch (InvalidOperationException)
+    catch (IOException)
     {
-        Console.WriteLine("The save file has an unexpected format. Your current progress was kept.");
+        Console.WriteLine("The text save file could not be read. Your current progress was kept.");
     }
 }
 
@@ -157,14 +259,14 @@ bool QuitProgram()
 {
     if (!hasUnsavedChanges) return true;
 
-    Console.Write("You have unsaved progress. (S)ave and quit, (D)iscard and quit, or (C)ancel? ");
+    Console.Write("You have unsaved progress. Save and quit, discard and quit, or cancel? ");
     string choice = (Console.ReadLine() ?? "").Trim();
-    if (choice.Equals("S", StringComparison.OrdinalIgnoreCase))
+    if (choice.Equals("save", StringComparison.OrdinalIgnoreCase))
     {
         SaveProgress();
         return true;
     }
-    if (choice.Equals("D", StringComparison.OrdinalIgnoreCase)) return true;
+    if (choice.Equals("discard", StringComparison.OrdinalIgnoreCase)) return true;
 
     Console.WriteLine("Quit canceled.");
     return false;
