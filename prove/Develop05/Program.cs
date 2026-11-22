@@ -52,7 +52,7 @@ void ListGoals()
     for (int i = 0; i < goals.Count; i++)
     {
         Goal goal = goals[i];
-        Console.WriteLine($"{i + 1}. {goal.Name} {goal.GetStatus()} — {goal.Description} ({goal.Points} points)");
+        Console.WriteLine($"{i + 1}. {goal.GetName()} {goal.GetStatus()} — {goal.GetDescription()} ({goal.GetPoints()} points)");
     }
 }
 
@@ -127,25 +127,25 @@ void SaveProgress()
         if (goal is SimpleGoal simpleGoal)
         {
             lines.Add("Simple");
-            lines.Add(simpleGoal.Name);
-            lines.Add(simpleGoal.Description);
-            lines.Add(simpleGoal.Points.ToString());
+            lines.Add(simpleGoal.GetName());
+            lines.Add(simpleGoal.GetDescription());
+            lines.Add(simpleGoal.GetPoints().ToString());
             lines.Add(simpleGoal.Completed.ToString());
         }
         else if (goal is EternalGoal eternalGoal)
         {
             lines.Add("Eternal");
-            lines.Add(eternalGoal.Name);
-            lines.Add(eternalGoal.Description);
-            lines.Add(eternalGoal.Points.ToString());
+            lines.Add(eternalGoal.GetName());
+            lines.Add(eternalGoal.GetDescription());
+            lines.Add(eternalGoal.GetPoints().ToString());
             lines.Add(eternalGoal.TimesCompleted.ToString());
         }
         else if (goal is ChecklistGoal checklistGoal)
         {
             lines.Add("Checklist");
-            lines.Add(checklistGoal.Name);
-            lines.Add(checklistGoal.Description);
-            lines.Add(checklistGoal.Points.ToString());
+            lines.Add(checklistGoal.GetName());
+            lines.Add(checklistGoal.GetDescription());
+            lines.Add(checklistGoal.GetPoints().ToString());
             lines.Add(checklistGoal.TargetCount.ToString());
             lines.Add(checklistGoal.BonusPoints.ToString());
             lines.Add(checklistGoal.TimesCompleted.ToString());

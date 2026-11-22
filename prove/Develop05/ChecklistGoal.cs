@@ -1,8 +1,10 @@
 public class ChecklistGoal : Goal
 {
+    //attributes
     private readonly int _targetCount;
     private readonly int _bonusPoints;
     private int _timesCompleted;
+    //constructors for a new unifinished goal, and for a goal that is completed
 
     public ChecklistGoal(string name, string description, int points, int targetCount, int bonusPoints)
         : base(name, description, points)
@@ -29,7 +31,7 @@ public class ChecklistGoal : Goal
     {
         if (IsComplete) return 0;
         _timesCompleted++;
-        return Points + (IsComplete ? _bonusPoints : 0);
+        return GetPoints() + (IsComplete ? _bonusPoints : 0);
     }
 
     public override string GetStatus() => IsComplete
