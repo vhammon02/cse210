@@ -4,6 +4,10 @@ class Program
 {
     static void Main(string[] args)
     {
-        Console.WriteLine("Hello Learning04 World!");
+        Assignment getSummary = new Assignment();
+
+        Console.WriteLine(getSummary.GetSummary("john", "math"));
+
+        
     }
 }
