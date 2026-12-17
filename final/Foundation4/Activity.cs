@@ -7,8 +7,9 @@ public class Activity
     {
         _date = date;
         _length = length;
-    }
 
+    }
+    //overridable get functions for distance, speed, pace, and activity type
     public virtual double GetDistance()
     {
         return 1;
@@ -21,9 +22,29 @@ public class Activity
     {
         return 1;
     }
-    public string GetSummary()
+    public virtual string GetActivityType()
     {
-        string summary = "";
-        return summary;
+        return "Activity";
+    }
+    //Build summary string
+    public string GetSummary()
+{
+    string summary = $"{_date.ToString("dd MMM yyyy")} ";
+    summary += $"{GetActivityType()} ({_length} min): ";
+    summary += $"Distance: {Math.Round(GetDistance(), 2)} miles, ";
+    summary += $"Speed: {Math.Round(GetSpeed(), 2)} mph, ";
+    summary += $"Pace: {Math.Round(GetPace(), 2)} min per mile";
+
+    return summary;
+}
+    //other getters
+    public DateOnly GetDate()
+    {
+        return _date;
+    }
+
+    public double GetLength()
+    {
+        return _length;
     }
 }

@@ -5,5 +5,23 @@ public class Cycling : Activity
     {
         _speed = speed;
     }
-
+    //overriden calculations
+    public override double GetDistance()
+    {
+        double distance = GetSpeed() * GetLength() / 60;
+        return distance;
+    }
+    public override double GetSpeed()
+    {
+        return _speed;
+    }
+    public override double GetPace()
+    {
+        double pace = GetLength() / GetDistance();
+        return pace;
+    }
+    public override string GetActivityType()
+    {
+        return "Cycling";
+    }
 }

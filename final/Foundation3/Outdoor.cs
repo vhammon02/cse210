@@ -10,7 +10,7 @@ public class Outdoor : Event
 
     public override string GetEventType()
     {
-        return "Outdoor Gathering";
+        return "Outdoor Event";
     }
 
     public override string GetTypeSpecificDetails()
